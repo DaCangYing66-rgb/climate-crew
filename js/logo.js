@@ -119,4 +119,8 @@
   });
 
   svg.setAttribute("viewBox", "-8 -10 " + (x - GAP + 22) + " 150");
+
+  // 首屏末尾浮现的那个 Logo：直接复制一份上面画好的 SVG（去掉 id，避免同一页出现两个 id="logo"）
+  const slot = document.querySelector(".emerge-logo");
+  if (slot) { const copy = svg.cloneNode(true); copy.removeAttribute("id"); slot.appendChild(copy); }
 })();

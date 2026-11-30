@@ -40,6 +40,7 @@ h3 { font-size: clamp(26px, 2.2vw, 32px); }
   opacity: 0; visibility: hidden; transform: translate(-50%, 40px); }
 .hero-emerge h2 { font-size: clamp(30px, 3.4vw, 50px); text-shadow: 0 2px 30px rgba(0,0,0,.6); }
 .hero-emerge p { max-width: 56ch; margin: 0 auto; font-size: clamp(17px, 1.4vw, 20px); color: #F3EBDD; }
+.emerge-logo { width: min(780px, 84vw); margin: 0 auto; filter: drop-shadow(0 4px 28px rgba(0,0,0,.55)); }
 
 /* 入口牌三张：并排、略呈扇形 */
 .hand-nav { width: auto; gap: clamp(18px, 2.4vw, 40px); }
@@ -104,7 +105,8 @@ h3 { font-size: clamp(26px, 2.2vw, 32px); }
 @media (max-width: 860px) {
   .hero { height: 190vh; }
   .hl-mid { display: none; }
-  .hero-emerge { top: 60%; }
+  .hero-emerge { top: 58%; width: 94vw; }
+  .emerge-logo { width: 94vw; }
   .hand-nav { gap: 2vw; }
   .hcard { width: 27vw; transform: rotate(calc(var(--i) * 6deg)) translateY(calc(var(--i) * var(--i) * 10px)); }
   .intro { padding-top: 26vh; }
