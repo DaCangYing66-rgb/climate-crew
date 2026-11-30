@@ -1,0 +1,19 @@
+/* =====================================================================
+   新风格层：v2.2 之后的所有「风格」改动都写在这里
+   每条规则都以 html[data-look="next"] 开头 → 切回 #look-v22 时整份文件等于不存在
+   ===================================================================== */
+
+/* 1. Logo 开场：每个字母像一栋楼，从地面依次「盖起来」 */
+html[data-look="next"] .logo .rise {
+  transform-box: fill-box; transform-origin: 50% 100%;
+  animation: cc-build .9s cubic-bezier(.2, .9, .3, 1.12) both;
+  animation-delay: calc(var(--i) * 85ms + 120ms);
+}
+@keyframes cc-build {
+  0% { transform: scaleY(0); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: scaleY(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-look="next"] .logo .rise { animation: none; }
+}

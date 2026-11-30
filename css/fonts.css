@@ -1,0 +1,15 @@
+/* =====================================================================
+   字体（自己托管，不再从 Google Fonts 加载）
+   - 小标题：Fredoka（软糖/气泡感的圆体）· SIL Open Font License 1.1 · 见 fonts/OFL_Fredoka.txt
+   - 正文：Host Grotesk（标准无衬线）· SIL Open Font License 1.1 · 见 fonts/OFL_HostGrotesk.txt
+   OFL 允许免费商用，也允许嵌进网页和印刷品；唯一不能做的是单独卖字体文件。
+   font-display: swap = 字体还没下载完时先用系统字体显示，下载完再换，页面不会白屏。
+   ===================================================================== */
+@font-face { font-family: "Fredoka"; font-weight: 500; font-style: normal; font-display: swap; src: url("../fonts/fredoka-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Fredoka"; font-weight: 600; font-style: normal; font-display: swap; src: url("../fonts/fredoka-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Fredoka"; font-weight: 700; font-style: normal; font-display: swap; src: url("../fonts/fredoka-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Host Grotesk"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fonts/host-grotesk-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Host Grotesk"; font-weight: 500; font-style: normal; font-display: swap; src: url("../fonts/host-grotesk-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Host Grotesk"; font-weight: 600; font-style: normal; font-display: swap; src: url("../fonts/host-grotesk-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Host Grotesk"; font-weight: 700; font-style: normal; font-display: swap; src: url("../fonts/host-grotesk-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Host Grotesk"; font-weight: 800; font-style: normal; font-display: swap; src: url("../fonts/host-grotesk-latin-800-normal.woff2") format("woff2"); }

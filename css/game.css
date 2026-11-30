@@ -1,0 +1,158 @@
+/* =====================================================================
+   实验室里的游戏桌面和卡牌（两个版本共用）
+   ===================================================================== */
+.table { position: relative; height: 720px; border-radius: 24px; overflow: hidden; user-select: none; color: #F2EEE3;
+  background: radial-gradient(110% 80% at 50% 25%, #2A2440 0%, #1A1726 55%, #100E14 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 30px 60px -30px rgba(0,0,0,.8); }
+.table::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .06;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.table canvas#cityB { position: absolute; inset: 0; width: 100%; height: 100%; }
+.table .btn { padding: 9px 18px; font-size: 15px; }
+.table .btn.primary { background: #FFC21A; color: #040404; }
+.table .btn.primary:hover { box-shadow: 0 8px 26px -6px rgba(255,194,26,.7); }
+.table .btn.ghost { background: transparent; color: #F2EEE3; border: 2px solid rgba(255,255,255,.3); }
+
+.log { position: absolute; top: 14px; left: 14px; z-index: 6; width: 260px; }
+.log-toggle { background: rgba(0,0,0,.4); color: #F2EEE3; border: 1px solid rgba(255,255,255,.16); border-radius: 9999px; padding: 6px 14px; font: 700 13px "Host Grotesk", system-ui, sans-serif; cursor: pointer; }
+.log ol { display: none; list-style: none; margin: 8px 0 0; padding: 10px 12px; max-height: 240px; overflow: auto; background: rgba(0,0,0,.55); border-radius: 12px; font-size: 13px; line-height: 1.4; backdrop-filter: blur(6px); }
+.log.open ol { display: block; }
+.log li { padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,.07); }
+.log li b { color: #FFC21A; }
+
+.opps { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 12px; z-index: 5; }
+.opp { background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 8px 14px; min-width: 132px; font-size: 13px; transition: box-shadow .3s, border-color .3s; }
+.opp b { display: block; font-weight: 800; font-size: 15px; }
+.opp.turn { border-color: #FFC21A; box-shadow: 0 0 18px rgba(255,194,26,.45); }
+.opp .mini { display: flex; gap: 8px; opacity: .9; font-variant-numeric: tabular-nums; }
+
+.center { position: absolute; top: 120px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 40px; }
+.deck { width: 116px; height: 162px; border-radius: 12px; display: grid; place-items: center; position: relative; font-weight: 800; letter-spacing: .08em; box-shadow: 4px 4px 0 rgba(0,0,0,.3), 8px 8px 0 rgba(0,0,0,.18); }
+.deck em { position: absolute; bottom: 8px; font: 600 12px "Host Grotesk", system-ui, sans-serif; font-style: normal; opacity: .9; letter-spacing: 0; }
+.good-deck { background: linear-gradient(140deg, #3FB86A, #1f7d4b); }
+.bad-deck { background: linear-gradient(140deg, #FF6B4A, #b13a26); }
+.slot-play { width: 300px; height: 230px; display: flex; justify-content: center; align-items: center; gap: 14px; }
+
+.prompt { position: absolute; left: 50%; transform: translateX(-50%); top: 390px; z-index: 7; display: flex; gap: 10px; align-items: center; min-height: 48px; }
+#promptB { top: 92px; }
+.prompt .msg { white-space: nowrap; background: rgba(0,0,0,.6); padding: 9px 16px; border-radius: 9999px; font-weight: 600; font-size: 15px; }
+.me-bar { position: absolute; left: 20px; bottom: 214px; z-index: 5; background: rgba(0,0,0,.4); padding: 10px 14px; border-radius: 14px; font-size: 14px; border: 1px solid rgba(255,255,255,.12); font-variant-numeric: tabular-nums; }
+.me-bar b { font-weight: 800; }
+.me-bar.turn { border-color: #FFC21A; box-shadow: 0 0 18px rgba(255,194,26,.45); }
+
+.hand { position: absolute; left: 0; right: 0; bottom: -22px; height: 250px; display: flex; justify-content: center; align-items: flex-end; perspective: 900px; z-index: 8; }
+/* 手牌两层：外层 .card = 固定的感应区；里层 .card-face = 会动的牌面（见 cards.js 注释） */
+.hand .card { margin: 0 -14px; padding: 0; background: none; box-shadow: none; transform-origin: 50% 120%; transition: transform .25s cubic-bezier(.2,.8,.2,1), filter .25s; cursor: pointer; }
+.hand .card:hover, .hand .card.lift { z-index: 20 !important; }
+.hand .card > .card-face { position: absolute; inset: 0; border-radius: 12px; background: #FBF4E4; padding: 7px; display: flex; flex-direction: column; transform-origin: 50% 100%;
+  box-shadow: 0 6px 14px rgba(0,0,0,.35), 0 0 0 2px rgba(255,255,255,.6) inset, 0 0 22px rgba(var(--glow), .3);
+  transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .25s; will-change: transform; pointer-events: auto; }
+.hand .card.important > .card-face { box-shadow: 0 6px 14px rgba(0,0,0,.35), 0 0 0 2px rgba(255,255,255,.6) inset, 0 0 32px rgba(var(--glow), .6); }
+.hand .card.match { animation: none; }
+.hand .card.match > .card-face { animation: pulse 1.1s ease-in-out infinite; }
+.hand .card.lift::before { content: ""; position: absolute; left: -6px; right: -6px; top: -170px; bottom: 0; }
+
+.overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(10,8,14,.6); backdrop-filter: blur(4px); z-index: 30; }
+.overlay .panel { background: #1E1B26; border: 1px solid rgba(255,255,255,.14); border-radius: 22px; padding: 30px 34px; max-width: 480px; text-align: center; }
+.overlay h3 { font-size: 26px; }
+.overlay label { display: block; margin: 14px 0 20px; font-weight: 600; }
+.overlay select { margin-left: 8px; padding: 5px 10px; border-radius: 9999px; border: 0; font: 700 15px "Host Grotesk", system-ui, sans-serif; background: #FFC21A; }
+
+/* 卡牌 */
+.card { --glow: 255,255,255; --c1: #3FB86A; --c2: #1f7d4b; position: relative; width: 132px; height: 186px; flex: none; border-radius: 12px; background: #FBF4E4; color: #1b2a2c; padding: 7px;
+  box-shadow: 0 6px 14px rgba(0,0,0,.35), 0 0 0 2px rgba(255,255,255,.6) inset, 0 0 22px rgba(var(--glow), .3); display: flex; flex-direction: column; font-family: "Host Grotesk", system-ui, sans-serif; }
+.card .frame { position: absolute; inset: 4px; border-radius: 9px; border: 2px solid var(--c1); pointer-events: none; }
+.card .ctype { font: 700 10px "Host Grotesk", system-ui, sans-serif; color: var(--c2); padding: 2px 4px 0; }
+.card .art { margin: 4px 2px 0; height: 78px; border-radius: 7px; position: relative; overflow: hidden; display: grid; place-items: center; font-size: 2.6rem;
+  background: radial-gradient(120% 90% at 30% 20%, color-mix(in srgb, var(--c1) 55%, white), var(--c2)); }
+.card .art::after { content: ""; position: absolute; inset: 0; mix-blend-mode: overlay; opacity: .45;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='b'><feTurbulence type='fractalNoise' baseFrequency='.035 .6' numOctaves='3'/></filter><rect width='100%' height='100%' filter='url(%23b)'/></svg>"); }
+.card .art span { position: relative; z-index: 1; filter: drop-shadow(0 3px 2px rgba(0,0,0,.35)); }
+.card .title { font: 800 14px/1.1 "Host Grotesk", system-ui, sans-serif; text-align: center; margin: 6px 2px 2px; min-height: 2.2em; display: grid; place-items: center; }
+.card .stats { margin-top: auto; display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; font-size: 11px; font-weight: 700; }
+.card .stats i { font-style: normal; background: rgba(0,0,0,.06); padding: 1px 5px; border-radius: 6px; }
+.card .pts { position: absolute; top: -8px; right: -8px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 800 15px "Host Grotesk", system-ui, sans-serif; color: #fff; background: var(--c2); box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.card .desc { display: none; font-size: 10.5px; line-height: 1.3; text-align: center; padding: 0 4px; opacity: .85; }
+.card.cc-action { --c1: #3FB86A; --c2: #1f7d4b; --glow: 63,184,106; }
+.card.cc-problem { --c1: #FF6B4A; --c2: #b13a26; --glow: 255,107,74; }
+.card.cc-event { --c1: #FFC21A; --c2: #a3761a; --glow: 255,194,26; }
+.card.cc-mission { --c1: #7CC4F2; --c2: #2a6fa8; --glow: 124,196,242; }
+.card.f-high { --c1: #8a8f99; --c2: #3e434b; --glow: 180,180,190; }
+.card.f-eco { --c1: #FFC21A; --c2: #a3761a; --glow: 255,194,26; }
+.card.f-clean { --c1: #7CC4F2; --c2: #2a6fa8; --glow: 124,196,242; }
+.card.f-gov { --c1: #3FB86A; --c2: #1f7d4b; --glow: 63,184,106; }
+.card.f-adapt { --c1: #4fb3a3; --c2: #1B5E63; --glow: 79,179,163; }
+.card.important { box-shadow: 0 6px 14px rgba(0,0,0,.35), 0 0 0 2px rgba(255,255,255,.6) inset, 0 0 32px rgba(var(--glow), .6); }
+.card.match { animation: pulse 1.1s ease-in-out infinite; }
+.card.unaffordable { filter: grayscale(.7) brightness(.7); }
+.hand .card:hover .desc, .card.big .desc { display: block; }
+@keyframes pulse { 50% { box-shadow: 0 6px 14px rgba(0,0,0,.35), 0 0 0 3px #FFC21A inset, 0 0 40px rgba(255,194,26,.9); } }
+.card.enter { animation: flyin .55s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes flyin { from { opacity: 0; transform: translate(-260px, -320px) rotate(-25deg) scale(.6); } }
+.card.reveal { animation: reveal .5s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes reveal { from { opacity: 0; transform: translateX(160px) rotateY(90deg) scale(.7); } }
+.card.leave { animation: leave .6s ease-in forwards; }
+@keyframes leave { to { opacity: 0; transform: translateY(-40px) scale(.85); filter: blur(3px); } }
+.card.big { transform: scale(1.18); }
+
+.climate { position: absolute; right: 16px; top: 90px; width: 154px; z-index: 6; background: rgba(0,0,0,.45); border-radius: 16px; padding: 12px; font-size: 13px; border: 1px solid rgba(255,255,255,.12); font-variant-numeric: tabular-nums; }
+.climate b { font-weight: 800; display: block; }
+.climate .bar { height: 150px; width: 22px; margin: 8px auto; border-radius: 9999px; background: rgba(255,255,255,.1); position: relative; overflow: hidden; }
+.climate .bar i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(to top, #3FB86A, #FFC21A 45%, #FF6B4A 80%); transition: height .8s; }
+.climate .bar s { position: absolute; left: -4px; right: -4px; height: 2px; background: #fff; opacity: .7; }
+.event-pop { position: absolute; left: 50%; top: 170px; transform: translateX(-50%); z-index: 12; pointer-events: none; }
+.event-pop .ecard { width: 240px; background: #FBF4E4; color: #1b2a2c; border-radius: 16px; padding: 14px; text-align: center; animation: reveal .5s both; box-shadow: 0 10px 40px rgba(0,0,0,.5), 0 0 40px rgba(255,107,74,.55); }
+.event-pop .ecard.calm { box-shadow: 0 10px 40px rgba(0,0,0,.5), 0 0 40px rgba(124,196,242,.55); }
+.event-pop .ecard .big-ico { font-size: 3rem; }
+.event-pop .ecard h4 { color: #b13a26; margin: 4px 0; font-weight: 800; font-size: 20px; }
+.event-pop .ecard p { font-size: 13px; margin: 0; }
+.float { position: absolute; z-index: 15; font-weight: 800; font-size: 20px; pointer-events: none; animation: floatup 1.4s ease-out forwards; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+@keyframes floatup { to { transform: translateY(-60px); opacity: 0; } }
+.zone-green { color: #6fe39a; } .zone-yellow { color: #FFC21A; } .zone-red { color: #ff8b70; }
+.result table { width: 100%; border-collapse: collapse; margin: 10px 0 18px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.result td, .result th { padding: 6px; border-bottom: 1px solid rgba(255,255,255,.12); }
+@media (max-width: 860px) { .table { height: 640px; } .opps { display: none; } }
+
+/* ---------- Version C 桌面 ---------- */
+.prob-deck { background: linear-gradient(140deg, #FF6B4A, #b13a26); }
+.act-deck { background: linear-gradient(140deg, #3FB86A, #1f7d4b); }
+#centerC .slot-play { width: 420px; }
+#promptC .msg { white-space: normal; max-width: 640px; text-align: center; line-height: 1.35; }
+.piles { position: absolute; right: 16px; top: 90px; width: 170px; z-index: 6; background: rgba(0,0,0,.45); border-radius: 16px; padding: 12px 14px; font-size: 13px; border: 1px solid rgba(255,255,255,.12); display: grid; gap: 10px; }
+.piles b { font-weight: 800; }
+.pips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.pips i { width: 14px; height: 14px; border-radius: 50%; background: rgba(255,255,255,.14); transition: background .4s, transform .4s; }
+.pips i.ok { background: #3FB86A; transform: scale(1.1); }
+.pips i.no { background: #FF6B4A; transform: scale(1.1); }
+.piles .flag { font-weight: 700; color: #FFC21A; }
+.opp .tag, .me-bar .tag { display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 700; color: #1A1726; background: #FFC21A; border-radius: 9999px; padding: 1px 8px; }
+.say { position: relative; margin-top: 7px; background: #FBF4E4; color: #1b2a2c; border-radius: 10px; padding: 5px 9px; font-size: 13px; font-weight: 600; animation: pop .25s cubic-bezier(.2,.8,.2,1) both; }
+.say::before { content: ""; position: absolute; top: -6px; left: 16px; border: 6px solid transparent; border-top: 0; border-bottom-color: #FBF4E4; }
+@keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(.9); } }
+.card.solved { box-shadow: 0 0 0 4px #3FB86A, 0 10px 30px rgba(63,184,106,.6); }
+.card.failed { filter: grayscale(.6); }
+.hand .card.shake > .card-face { animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.ecard.sun { box-shadow: 0 10px 40px rgba(0,0,0,.5), 0 0 40px rgba(255,194,26,.6); }
+.ecard.sun h4 { color: #a3761a !important; }
+.row-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.missions { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 14px 0; text-align: left; }
+.mission { background: #FBF4E4; color: #1b2a2c; border-radius: 12px; padding: 10px; font-size: 13px; line-height: 1.3; border-top: 5px solid #7CC4F2; }
+.mission span { font-size: 22px; display: block; } .mission b { display: block; font-weight: 800; }
+.overlay .panel.result { max-width: 640px; }
+table.guide { font-size: 12.5px; text-align: left; }
+table.guide td:first-child { white-space: nowrap; font-weight: 700; }
+
+/* 演示条：电脑在自己打的时候，右上角给出「自己玩」的入口 */
+.demo-bar { position: absolute; left: 16px; top: 62px; width: 236px; z-index: 25; display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.16); padding: 12px; border-radius: 16px; font-size: 13px; font-weight: 600; line-height: 1.35; backdrop-filter: blur(6px); }
+.demo-bar .dot { display: inline-block; margin-right: 6px; vertical-align: 1px; width: 8px; height: 8px; border-radius: 50%; background: #FF6B4A; animation: blink 1.4s infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+.table.demo .hand .card { cursor: default; }
+
+/* 新手引导的教练气泡 */
+.coach { position: absolute; left: 16px; top: 60px; width: 290px; z-index: 28; background: #FBF4E4; color: #1b2a2c; border-radius: 16px; padding: 14px 16px; box-shadow: 0 14px 40px rgba(0,0,0,.5), 0 0 0 3px #FFC21A; font-size: 15px; line-height: 1.4; }
+.coach p { margin: 0 0 10px; }
+.coach .coach-step { float: left; font-size: 12px; opacity: .6; margin-top: 10px; }
+.coach .btn { float: right; }
+.coach::after { content: ""; display: block; clear: both; }
+.coach-focus { outline: 3px solid #FFC21A; outline-offset: 6px; border-radius: 14px; animation: focus 1.2s ease-in-out infinite; }
+@keyframes focus { 50% { outline-offset: 10px; outline-color: rgba(255,194,26,.4); } }

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Climate Crew · A screen-free card game about climate action</title>
+<meta name="description" content="A screen-free card game that helps families turn climate awareness into everyday action. Read the rules and play it in your browser.">
+<meta property="og:title" content="Climate Crew">
+<meta property="og:description" content="Play cards. Cool the planet. A screen-free card game for children aged 6 to 12.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23F7C93B%22/%3E%3Cpath d=%22M30 62 q20-40 40 0%22 fill=%22none%22 stroke=%22%231B5E63%22 stroke-width=%228%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/fredoka-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/look-next.css">
+<link rel="stylesheet" href="css/v3.css">
+<script src="js/look.js"></script>
+</head>
+<body>
+
+<!-- 顶部导航：首屏时透明，滚动后出现底色。双击「Climate Crew」字样会打开彩蛋 -->
+<header class="nav" id="nav">
+  <a class="nav-mark egg-trigger" href="#top" aria-label="Climate Crew, back to top">Climate Crew</a>
+  <nav aria-label="Sections">
+    <a href="#intro">The game</a>
+    <a href="#rules">Rules</a>
+    <a href="#lab">Play</a>
+    <a href="#preorder">Pre-order</a>
+  </nav>
+  <a class="btn btn-sun nav-cta" href="#lab" data-warp>Play now</a>
+</header>
+
+<!-- 转场用的金光：点首屏入口牌时铺满屏幕，再在目标页上散开 -->
+<div class="warp" id="warp" aria-hidden="true"></div>
+
+<main>
+<!-- =========================================================
+     第 1 页 · 首屏
+     .hero 比一屏高；.hero-stage 粘在视口上。往下滚时，后景、中景、前景按不同速度移动（视差），
+     滚到约 75% 时三层淡出，第 2 页的开场句从光里浮现（js/hero.js 的 scrollFX）
+     ========================================================= -->
+<section class="hero" id="top">
+  <div class="hero-stage">
+    <div class="hl hl-back" aria-hidden="true">
+      <div class="hero-sky"></div>
+      <canvas class="hero-city" id="heroCity"></canvas>
+    </div>
+    <div class="hl hl-mid" aria-hidden="true">
+      <div class="hero-rays"></div>
+      <canvas class="hero-burst" id="heroBurst"></canvas>
+    </div>
+    <div class="hl hl-front">
+      <div class="hero-head">
+        <h1 class="logo egg-trigger" aria-label="Climate Crew">
+          <svg id="logo" viewBox="0 0 1000 130" role="img" aria-hidden="true"></svg>
+        </h1>
+      </div>
+      <nav class="hand-nav" id="handNav" aria-label="Explore Climate Crew"><!-- 入口牌由 js/hero.js 生成 --></nav>
+      <p class="hero-hint">Pick a card · or scroll</p>
+    </div>
+    <!-- 第 2 页的开场句：在首屏末尾从光里浮现 -->
+    <div class="hero-emerge">
+      <h2>Many parents do not know how to explain climate change to children in a simple and fun way.</h2>
+      <p>Climate Crew is a screen-free card game that helps families turn climate awareness into everyday action.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     第 2 页 · 介绍：左右交替，一条线把它们串起来（js/intro.js）
+     ========================================================= -->
+<section class="intro" id="intro">
+  <svg class="trail" id="trail" aria-hidden="true"><path id="trailPath"/><path id="trailDraw"/><circle id="trailToken" r="11"/></svg>
+  <article class="row" data-side="left">
+    <div class="row-text reveal">
+      <p class="row-kicker">The problem</p>
+      <h3>Parents want to talk climate with kids, but it is hard</h3>
+      <ul class="ticks">
+        <li><b>No time.</b> Preparing a fun and educational activity takes hours.</li>
+        <li><b>Too many screens.</b> Keeping children entertained without iPads or TV is a daily challenge.</li>
+        <li><b>Too heavy a topic.</b> Long, complex games overwhelm children.</li>
+      </ul>
+    </div>
+    <figure class="row-media tilt-l reveal"><img src="img/cards-problems.webp" alt="Problem cards: dirty air, vanishing forests, wasted water, wasted energy, plastic waste, food waste and more." loading="lazy" width="1200" height="800"></figure>
+  </article>
+
+  <article class="row" data-side="right">
+    <figure class="row-media box tilt-r reveal"><img src="img/box-front-v3.webp" alt="Front of the Climate Crew box: yellow, with a globe, a thermometer and three cards. Ages 6–12, 2–6 players, 20 minutes." loading="lazy" width="800" height="1100"></figure>
+    <div class="row-text reveal">
+      <p class="row-kicker">Our answer</p>
+      <h3>A ready-to-play card game, screen-free</h3>
+      <p>No preparation, no training, no device.</p>
+      <ul class="facts" aria-label="Product facts">
+        <li><b>62</b><span>cards</span></li><li><b>20</b><span>minutes</span></li><li><b>2–6</b><span>players</span></li><li><b>6–12</b><span>years old</span></li><li><b>€14.99</b><span>price</span></li>
+      </ul>
+      <p class="material">Printed on card made from grass and plant leaves.</p>
+    </div>
+  </article>
+
+  <article class="row" data-side="left">
+    <div class="row-text reveal">
+      <p class="row-kicker">For families</p>
+      <h3>Something fun to do without screens</h3>
+      <p>The activity is already prepared, so parents do not have to spend time looking for one or creating one.</p>
+    </div>
+    <figure class="row-media tilt-l reveal"><img src="img/cards-actions.webp" alt="Action cards: plant a tree, close the tap, lights off, take the metro, recycle, reusable bottle and more." loading="lazy" width="1200" height="800"></figure>
+  </article>
+
+  <article class="row" data-side="right">
+    <figure class="row-media tilt-r reveal"><img src="img/cards-missions.webp" alt="Home mission cards and Event cards." loading="lazy" width="1200" height="800"></figure>
+    <div class="row-text reveal">
+      <p class="row-kicker">At home</p>
+      <h3>Actions to apply at home</h3>
+      <p>Kids work together against pollution and deforestation and discover concrete actions to apply at home.</p>
+    </div>
+  </article>
+
+  <div class="voices">
+    <p class="voices-lead reveal">Based on interviews with <b>14 parents</b>, <b>6 teachers</b> and <b>5 climate experts</b>.</p>
+    <figure class="quote q-big reveal">
+      <blockquote>“Finding a card game that is quick to play, educational, and completely keeps my kids away from screens is a huge relief.”</blockquote>
+      <figcaption>Marc · parent</figcaption>
+    </figure>
+    <figure class="quote reveal">
+      <blockquote>“My daughter hears about climate change at school, but she needs simple ideas on what she can actually do herself every day without feeling overwhelmed.”</blockquote>
+      <figcaption>Julien · parent, Courbevoie</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- =========================================================
+     第 3 页 · 规则书
+     ========================================================= -->
+<section class="rules" id="rules">
+  <div class="rules-head">
+    <h2>How to play</h2>
+  </div>
+  <div class="book" id="book"><!-- js/rulebooks.js 填入规则书 --></div>
+</section>
+
+<!-- =========================================================
+     第 4 页 · 试玩：默认是电脑自己打的演示；「高级」面板里可以改规则、跑模拟
+     ========================================================= -->
+<section class="lab" id="lab">
+  <div class="lab-head">
+    <div>
+      <h2>Play it</h2>
+      <p>Play against the computer.</p>
+    </div>
+  </div>
+
+  <div class="table" id="tableC">
+    <div class="log" id="logC"><button class="log-toggle">Game log</button><ol></ol></div>
+    <div class="demo-bar hidden" id="demoBarC"><span><span class="dot"></span>Demo: the computer plays every seat.</span>
+      <button class="btn primary" data-go="setup">Play yourself</button><button class="btn ghost" data-go="tutorial">Guided first game</button></div>
+    <div class="opps" id="oppsC"></div>
+    <div class="piles" id="pilesC"></div>
+    <div class="center" id="centerC">
+      <div class="deck prob-deck" id="probDeckC"><span>PROBLEM</span><em></em></div>
+      <div class="slot-play" id="playZoneC"></div>
+      <div class="deck act-deck" id="actDeckC"><span>ACTION</span><em></em></div>
+    </div>
+    <div class="event-pop" id="eventC"></div>
+    <div class="prompt" id="promptC"></div>
+    <div class="me-bar" id="meC"></div>
+    <div class="hand" id="handC"></div>
+    <div class="overlay hidden" id="startC"></div>
+  </div>
+
+  <details class="adv" id="advC">
+    <summary>Advanced: change the rules</summary>
+    <div class="knobs" id="knobsC"></div>
+  </details>
+  <p class="lab-note">Prototype · playtesting with families</p>
+</section>
+
+<!-- =========================================================
+     预售（W4）
+     ========================================================= -->
+<section class="preorder" id="preorder">
+  <div class="po-card reveal-soft">
+    <p class="row-kicker">Pre-order</p>
+    <h2>Coming to Ulule</h2>
+    <p class="po-when"><!-- 时间来自 BP §8.2：Ulule 预售在 2027 年 2–3 月；正式日期待小组确认 -->February–March 2027</p>
+    <p>If the goal is not reached, nobody is charged and we do not print.</p>
+    <div class="po-row">
+      <span class="po-price">€14.99</span>
+      <!-- 占位：Ulule 链接待小组给出 -->
+      <a class="btn btn-sun is-soon" href="#preorder" aria-disabled="true" data-todo="ulule-link">Link coming soon</a>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     彩蛋：双击 Logo 打开（City Builders，Richard 的规则 2）
+     ========================================================= -->
+<section class="egg hidden" id="city-builders" aria-label="City Builders">
+  <div class="egg-head">
+    <h2>City Builders</h2>
+    <button class="btn btn-ghost egg-close" type="button">Close</button>
+  </div>
+  <div class="book" id="bookB"></div>
+  <div class="table" id="tableB">
+    <div class="log" id="logB"><button class="log-toggle">Game log</button><ol></ol></div>
+    <div class="opps" id="oppsB"></div>
+    <div class="climate" id="climateB"></div>
+    <canvas id="cityB"></canvas>
+    <div class="event-pop" id="eventB"></div>
+    <div class="prompt" id="promptB"></div>
+    <div class="me-bar" id="meB"></div>
+    <div class="hand" id="handB"></div>
+    <div class="demo-bar hidden" id="demoBarB"><span><span class="dot"></span>Demo: the computer plays every city.</span>
+      <button class="btn primary" data-go="setup">Play yourself</button></div>
+    <div class="overlay" id="startB">
+      <div class="panel">
+        <h3>City Builders</h3>
+        <p>Run a city for 8 rounds. Build facilities to grow prosperity, but every factory adds smoke to the same sky. More smoke, harsher disasters.</p>
+        <p class="tiny">You play Sun City against three computer cities.</p>
+        <div class="row-btns"><button class="btn primary" data-go="play">Start game</button><button class="btn ghost" data-go="guide">Play with tips</button></div>
+      </div>
+    </div>
+  </div>
+  <details class="adv">
+    <summary>Advanced: change the rules</summary>
+    <div class="knobs" id="knobsB"></div>
+  </details>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="foot-mark">Climate Crew</div>
+  <p>A student project · MG11 – Introduction to Business Organisations &amp; Strategy · ESCP Business School · BS2 Team 4</p>
+  <p class="tiny">Website code written with AI assistance (Claude); all product text comes from the team’s own assignments.</p>
+  <button class="btn btn-ghost" id="shareBtn">Copy link to share</button>
+</footer>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/rules-c.js"></script>
+<script src="js/rules-b.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/city3d.js"></script>
+<script src="js/logo.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/intro.js"></script>
+<script src="js/rulebooks.js"></script>
+<script src="js/coach.js"></script>
+<script src="js/game-c.js"></script>
+<script src="js/game-b.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/egg.js"></script>
+</body>
+</html>
