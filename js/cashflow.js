@@ -344,6 +344,43 @@
     state.activeId = null; state.dirty = true; persist(); renderPresetSelect(); status(L("deleted: ") + p.name + L(" (current numbers kept on screen)"));
   }
 
+  // look picker: two preview tiles (hacker / Climate Crew); used by the wizard and the welcome-back box
+  function lookPicker(q, lk) {
+    q.textContent = L("Pick a look (you can switch any time, top right)");
+    lk.setAttribute("aria-label", L("Pick a look (you can switch any time, top right)"));
+    var cur = document.documentElement.getAttribute("data-theme") === "crew" ? "crew" : "hacker";
+    [["hacker", "Hacker terminal", '<span class="lp-bar">C:\\cashflow&gt;_</span><span class="lp-t">CASHFLOW.EXE</span><span class="lp-row"><i style="width:80%"></i></span><span class="lp-row"><i style="width:55%"></i></span><span class="lp-row"><i style="width:68%"></i></span>'],
+     ["crew", "Climate Crew colours", '<span class="lp-t">Cash-flow</span><span class="lp-pill">EXPORT .xlsx</span><span class="lp-kpis"><i></i><i></i><i></i></span>']].forEach(function (o) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "look look-" + o[0]; b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", String(o[0] === cur));
+      b.innerHTML = '<span class="lp" aria-hidden="true">' + o[2] + '</span><span class="lp-name"></span>';
+      b.querySelector(".lp-name").textContent = L(o[1]);
+      b.addEventListener("click", function (ev) {
+        lk.querySelectorAll(".look").forEach(function (x) { x.setAttribute("aria-checked", String(x === b)); });
+        var c = pressPoint(ev, b); setTheme(o[0], c[0], c[1]);
+      });
+      lk.appendChild(b);
+    });
+  }
+
+  // returning visitor: a small box with the look picker and "continue"
+  function welcome() {
+    var ov = $("#wizard"); ov.innerHTML = ""; ov.classList.remove("hidden");
+    var p = document.createElement("div"); p.className = "wiz wiz-small";
+    p.innerHTML = '<h2></h2><p class="wiz-q wiz-look-q"></p><div class="looks" role="radiogroup"></div><div class="btns"></div>';
+    p.querySelector("h2").textContent = L("> WELCOME BACK");
+    lookPicker(p.querySelector(".wiz-look-q"), p.querySelector(".looks"));
+    var bt = p.querySelector(".btns"), close = function () { ov.classList.add("hidden"); document.removeEventListener("keydown", esc); };
+    var esc = function (e) { if (e.key === "Escape") close(); };
+    var go = document.createElement("button"); go.className = "hot"; go.textContent = L("> CONTINUE") + (S().name || S().meta.company ? ": " + (S().name || S().meta.company) : "");
+    go.addEventListener("click", close);
+    var nw = document.createElement("button"); nw.textContent = L("+ NEW PLAN (wizard)"); nw.addEventListener("click", function () { document.removeEventListener("keydown", esc); wizard(); });
+    bt.appendChild(go); bt.appendChild(nw); ov.appendChild(p);
+    document.addEventListener("keydown", esc);
+    welcome.open = true;
+    setTimeout(function () { var i = p.querySelector('.look[aria-checked="true"]'); if (i) i.focus(); }, 50);
+  }
+
   // ---------- wizard (first visit, or NEW) ----------
   var WIZ = [
     ["goods", "Physical products (stock, sales channels)", ["products", "channels", "batches", "monthly"]],
@@ -358,24 +395,11 @@
   function wizard() {
     var ov = $("#wizard"); ov.innerHTML = ""; ov.classList.remove("hidden");
     var p = document.createElement("div"); p.className = "wiz";
+    welcome.open = false;
     p.innerHTML = '<h2></h2><p class="note"></p><p class="wiz-q wiz-look-q"></p><div class="looks" role="radiogroup"></div><div class="fields"></div><p class="wiz-q"></p><div class="modgrid"></div><div class="btns"></div>';
     p.querySelector("h2").textContent = L("> NEW CASH-FLOW PLAN");
     p.querySelector(".note").textContent = L("Works for any business. Everything can be changed later.");
-    p.querySelector(".wiz-look-q").textContent = L("Pick a look (you can switch any time, top right)");
-    var lk = p.querySelector(".looks"); lk.setAttribute("aria-label", L("Pick a look (you can switch any time, top right)"));
-    var cur = document.documentElement.getAttribute("data-theme") === "crew" ? "crew" : "hacker";
-    [["hacker", "Hacker terminal", '<span class="lp-bar">C:\\cashflow&gt;_</span><span class="lp-t">CASHFLOW.EXE</span><span class="lp-row"><i style="width:80%"></i></span><span class="lp-row"><i style="width:55%"></i></span><span class="lp-row"><i style="width:68%"></i></span>'],
-     ["crew", "Climate Crew colours", '<span class="lp-t">Cash-flow</span><span class="lp-pill">EXPORT .xlsx</span><span class="lp-kpis"><i></i><i></i><i></i></span>']].forEach(function (o) {
-      var b = document.createElement("button"); b.type = "button"; b.className = "look look-" + o[0]; b.setAttribute("role", "radio");
-      b.setAttribute("aria-checked", String(o[0] === cur));
-      b.innerHTML = '<span class="lp" aria-hidden="true">' + o[2] + '</span><span class="lp-name"></span>';
-      b.querySelector(".lp-name").textContent = L(o[1]);
-      b.addEventListener("click", function () {
-        lk.querySelectorAll(".look").forEach(function (x) { x.setAttribute("aria-checked", String(x === b)); });
-        var c = centre(b); setTheme(o[0], c[0], c[1]);
-      });
-      lk.appendChild(b);
-    });
+    lookPicker(p.querySelector(".wiz-look-q"), p.querySelector(".looks"));
     var meta = { company: "", team: "" }, fb = p.querySelector(".fields");
     field(fb, meta, f("company", "company / project name", "t")); field(fb, meta, f("team", "seminar group + team (file name, e.g. BS2 T4)", "t"));
     p.querySelector(".wiz-q:not(.wiz-look-q)").textContent = L("What does your business have?");
@@ -579,11 +603,10 @@
 
   // ---------- language + theme ----------
   document.querySelectorAll("[data-lang]").forEach(function (b) {
-    b.addEventListener("click", function () { I.set(b.getAttribute("data-lang")); renderParams(); renderOutput(); $("#boot").textContent = bootLines().join("\n"); if (!$("#wizard").classList.contains("hidden")) wizard(); });
+    b.addEventListener("click", function () { I.set(b.getAttribute("data-lang")); renderParams(); renderOutput(); $("#boot").textContent = bootLines().join("\n"); if (!$("#wizard").classList.contains("hidden")) { if (welcome.open) welcome(); else wizard(); } });
   });
-  // setTheme: switch look (with a circular reveal from (x, y)), remember it in localStorage "cf-theme"
+  // setTheme: switch look with a circular reveal growing from (x, y). Every visit starts in hacker mode (not remembered).
   function setTheme(next, x, y) {
-    try { localStorage.setItem("cf-theme", next); } catch (e) { /* storage blocked: look lasts until reload */ }
     if (document.documentElement.getAttribute("data-theme") === next) return;
     var apply = function () { document.documentElement.setAttribute("data-theme", next); renderOutput(); };
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -595,6 +618,8 @@
     });
   }
   function centre(el) { var r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+  // where the user pressed: the pointer position; keyboard presses (no pointer) fall back to the element's centre
+  function pressPoint(ev, el) { return ev && ev.detail > 0 && (ev.clientX || ev.clientY) ? [ev.clientX, ev.clientY] : centre(el); }
   var themeBtn = $("#themeBtn");
   themeBtn.addEventListener("click", function () {
     var c = centre(themeBtn);
@@ -618,5 +643,5 @@
   renderParams(); renderOutput(); boot();
   if (state.migrated) status(L("your plans from the old version were converted to the new format"));
   log(L("type help for commands"));
-  if (firstVisit) wizard();
+  if (firstVisit) wizard(); else welcome();
 })();

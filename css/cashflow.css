@@ -253,3 +253,4 @@ html[data-theme="crew"] .tbl td:first-child, html[data-theme="crew"] .tbl th:fir
   .lp { height: 82px; padding: 8px; }
   .look-crew .lp-t { font-size: 17px; }
 }
+.wiz-small { width: min(520px, 100%); }

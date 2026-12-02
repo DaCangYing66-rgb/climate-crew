@@ -63,9 +63,14 @@ a { color: inherit; }
   content: ""; position: absolute; inset: 0 0 45% 0; opacity: .55;
   background-image: radial-gradient(1.2px 1.2px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 28% 8%, #fff, transparent), radial-gradient(1.4px 1.4px at 44% 22%, #fff, transparent), radial-gradient(1px 1px at 63% 12%, #fff, transparent), radial-gradient(1.3px 1.3px at 78% 26%, #fff, transparent), radial-gradient(1px 1px at 90% 9%, #fff, transparent), radial-gradient(1px 1px at 6% 34%, #fff, transparent), radial-gradient(1.2px 1.2px at 94% 38%, #fff, transparent), radial-gradient(1px 1px at 52% 4%, #fff, transparent), radial-gradient(1px 1px at 36% 36%, #fff, transparent); }
 .hero-rays { position: absolute; inset: 0; mix-blend-mode: screen; pointer-events: none;
-  background: repeating-conic-gradient(from var(--ray) at var(--ox) var(--oy), rgba(255,214,140,.16) 0deg 3deg, transparent 3deg 15deg);
-  -webkit-mask: radial-gradient(circle at var(--ox) var(--oy), #000 0, rgba(0,0,0,.6) 16vh, transparent 52vh);
-          mask: radial-gradient(circle at var(--ox) var(--oy), #000 0, rgba(0,0,0,.6) 16vh, transparent 52vh);
+  /* --rr = 光效半径。光束在 0–25% 半径内完全透明，越往外越亮，到 70% 最亮，再淡出到 100% */
+  --rr: 120vh;
+  background: repeating-conic-gradient(from var(--ray) at var(--ox) var(--oy),
+    transparent 0deg, rgba(255,214,140,.17) 1.5deg 5.5deg, transparent 7deg 15deg);
+  -webkit-mask: radial-gradient(circle at var(--ox) var(--oy), transparent 0 calc(var(--rr) * .25), rgba(0,0,0,.25) calc(var(--rr) * .38),
+    rgba(0,0,0,.7) calc(var(--rr) * .55), #000 calc(var(--rr) * .7), transparent var(--rr));
+          mask: radial-gradient(circle at var(--ox) var(--oy), transparent 0 calc(var(--rr) * .25), rgba(0,0,0,.25) calc(var(--rr) * .38),
+    rgba(0,0,0,.7) calc(var(--rr) * .55), #000 calc(var(--rr) * .7), transparent var(--rr));
   animation: rays 60s linear infinite; }
 @keyframes rays { to { --ray: 360deg; } }
 .hero-city, .hero-burst { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
