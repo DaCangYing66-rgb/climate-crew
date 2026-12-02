@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>cashflow.exe · Climate Crew</title>
+<link rel="stylesheet" href="css/cashflow.css">
+</head>
+<body>
+<div class="crt" aria-hidden="true"></div>
+<main class="term">
+  <header class="banner">
+<pre class="ascii" aria-label="Climate Crew cashflow">
+ ██████╗ █████╗ ███████╗██╗  ██╗███████╗██╗      ██████╗ ██╗    ██╗
+██╔════╝██╔══██╗██╔════╝██║  ██║██╔════╝██║     ██╔═══██╗██║    ██║
+██║     ███████║███████╗███████║█████╗  ██║     ██║   ██║██║ █╗ ██║
+██║     ██╔══██║╚════██║██╔══██║██╔══╝  ██║     ██║   ██║██║███╗██║
+╚██████╗██║  ██║███████║██║  ██║██║     ███████╗╚██████╔╝╚███╔███╔╝
+ ╚═════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝     ╚══════╝ ╚═════╝  ╚══╝╚══╝ </pre>
+    <p class="dim">CLIMATE CREW // MG11 BS2 T4 // cash-flow calculator v1.0 — edits stay in this browser</p>
+    <div id="boot" class="boot" aria-live="polite"></div>
+  </header>
+
+  <section class="status" id="status" aria-live="polite"></section>
+
+  <div class="grid">
+    <!-- LEFT: parameters -->
+    <section class="panel" aria-labelledby="h-params">
+      <h2 id="h-params">&gt; PARAMETERS</h2>
+
+      <details open class="mod" id="mod-presets">
+        <summary>[presets]</summary>
+        <div class="row"><label for="preset-select">active</label>
+          <select id="preset-select"></select></div>
+        <div class="row"><label for="preset-name">name</label>
+          <input type="text" id="preset-name" placeholder="name for SAVE AS / RENAME"></div>
+        <div class="btns">
+          <button data-act="preset-load">LOAD</button>
+          <button data-act="preset-save">SAVE</button>
+          <button data-act="preset-saveas">SAVE AS</button>
+          <button data-act="preset-rename">RENAME</button>
+          <button data-act="preset-delete">DELETE</button>
+        </div>
+        <div class="btns">
+          <button data-act="json-export">EXPORT .json</button>
+          <label class="btn-file">IMPORT .json<input type="file" id="json-import" accept=".json,application/json"></label>
+          <button data-act="reset">RESET TO BP FINAL</button>
+        </div>
+        <p class="note" id="preset-note"></p>
+      </details>
+
+      <details open class="mod">
+        <summary>[product + print run]</summary>
+        <div class="fields" id="f-product"></div>
+      </details>
+
+      <details class="mod">
+        <summary>[pre-sale / ulule]</summary>
+        <div class="fields" id="f-presale"></div>
+      </details>
+
+      <details class="mod">
+        <summary>[sales channels]</summary>
+        <div id="f-channels"></div>
+        <div class="btns"><button data-act="add-channel">+ ADD CHANNEL</button></div>
+      </details>
+
+      <details class="mod">
+        <summary>[sales events]</summary>
+        <div id="f-events"></div>
+        <div class="btns"><button data-act="add-event">+ ADD EVENT</button></div>
+      </details>
+
+      <details class="mod">
+        <summary>[costs + other items]</summary>
+        <div id="f-items"></div>
+        <div class="btns"><button data-act="add-item">+ ADD ITEM</button></div>
+      </details>
+
+      <details class="mod">
+        <summary>[monthly units override]</summary>
+        <p class="note">Empty cell = use the channel's units/month. Year 2 and 3 repeat year 1.</p>
+        <div class="scroll"><table class="tbl" id="f-monthly"></table></div>
+      </details>
+
+      <details class="mod">
+        <summary>[settings]</summary>
+        <div class="fields" id="f-settings"></div>
+      </details>
+    </section>
+
+    <!-- RIGHT: output -->
+    <section class="panel" aria-labelledby="h-out">
+      <h2 id="h-out">&gt; OUTPUT</h2>
+      <div id="o-summary" class="summary"></div>
+      <div class="btns big"><button data-act="export-xlsx" class="hot">&gt; EXPORT .xlsx (course template)</button></div>
+      <h3>closing cash · year 1</h3>
+      <pre id="o-chart" class="chart"></pre>
+      <h3>cash flow forecast · monthly (Y1)</h3>
+      <div class="scroll"><table class="tbl num" id="o-monthly"></table></div>
+      <h3>cash flow forecast · Y1–Y3</h3>
+      <div class="scroll"><table class="tbl num" id="o-annual"></table></div>
+      <h3>income statement · Y1–Y3</h3>
+      <div class="scroll"><table class="tbl num" id="o-income"></table></div>
+    </section>
+  </div>
+
+  <section class="console" aria-labelledby="h-cli">
+    <h2 id="h-cli" class="sr">command line</h2>
+    <pre id="cli-log" class="cli-log" aria-live="polite"></pre>
+    <form id="cli" autocomplete="off">
+      <label for="cli-in" class="prompt">C:\climate-crew&gt;</label>
+      <input id="cli-in" spellcheck="false" placeholder="type help">
+    </form>
+  </section>
+
+  <footer class="dim foot">Website and calculator code written with AI assistance (Claude). Numbers and decisions: Climate Crew team.</footer>
+</main>
+<script src="vendor/exceljs.min.js" defer></script>
+<script src="js/cf-engine.js" defer></script>
+<script src="js/cashflow.js" defer></script>
+</body>
+</html>
