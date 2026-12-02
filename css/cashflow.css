@@ -96,3 +96,74 @@ button.x { border-color: var(--faint); color: var(--neg); padding: 0 6px; }
 
 @media (prefers-reduced-motion: reduce) { .cursor::after { animation: none; } }
 .tbl.num td:first-child { text-align: left; }
+
+/* ===================== top bar: language + theme switch ===================== */
+.topbar { position: fixed; top: 12px; right: 14px; z-index: 20; display: flex; gap: 8px; align-items: center; }
+.topbar .lang { font-size: 12px; padding: 4px 10px; background: var(--bg); }
+.crew-title { display: none; }
+.tb-crew { display: none; }
+
+/* The theme button always wears the OTHER theme. Default page = hacker, so the button looks "Climate Crew". */
+.theme-btn { font: 600 14px/1 "Fredoka", "Host Grotesk", system-ui, sans-serif; letter-spacing: .01em; text-shadow: none;
+  background: #FFC21A; color: #201F20; border: 0; border-radius: 999px; padding: 9px 16px; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(255,194,26,.35); }
+.theme-btn:hover { background: #FFD24D; color: #201F20; }
+html[data-theme="crew"] .theme-btn { font: 13px/1 var(--mono); background: #030703; color: #39ff6a; border: 1px solid #39ff6a; border-radius: 0;
+  padding: 8px 12px; text-shadow: 0 0 4px rgba(57,255,106,.6); box-shadow: 0 0 12px rgba(57,255,106,.25); }
+html[data-theme="crew"] .theme-btn:hover { background: #39ff6a; color: #030703; text-shadow: none; }
+html[data-theme="crew"] .tb-hacker { display: none; }
+html[data-theme="crew"] .tb-crew { display: inline; }
+
+/* circular reveal: the new theme is drawn on top and grows from the button (js/cashflow.js) */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 2; }
+
+/* ===================== Climate Crew colours ===================== */
+html[data-theme="crew"] {
+  --bg: #FBF4E4; --bg2: #FFFFFF; --fg: #201F20; --dim: #5E5A52; --faint: #E6DCC4; --hot: #1B5E63; --neg: #D23F26;
+  --sun: #FFC21A; --leaf: #3FB86A; --sky: #7CC4F2; --coral: #FF6B4A;
+}
+html[data-theme="crew"], html[data-theme="crew"] body { font: 15px/1.5 "Host Grotesk", system-ui, sans-serif; }
+html[data-theme="crew"] .crt { display: none; }
+html[data-theme="crew"] .term { text-shadow: none; }
+html[data-theme="crew"] .ascii { display: none; }
+html[data-theme="crew"] .crew-title { display: block; margin: 8px 0 4px; font: 700 clamp(30px, 4.4vw, 52px)/1.05 "Fredoka", system-ui, sans-serif; color: var(--hot); }
+html[data-theme="crew"] .ct-1 { color: #E5A800; }
+html[data-theme="crew"] h2, html[data-theme="crew"] .mod > summary, html[data-theme="crew"] .kpi b { font-family: "Fredoka", system-ui, sans-serif; }
+html[data-theme="crew"] h2 { color: var(--hot); font-size: 18px; letter-spacing: .02em; }
+html[data-theme="crew"] h3 { color: var(--hot); font-weight: 600; }
+html[data-theme="crew"] h3::before { content: ""; }
+html[data-theme="crew"] .panel { border: 0; border-radius: 22px; box-shadow: 0 10px 30px rgba(32,31,32,.08); padding: 16px 18px; }
+html[data-theme="crew"] .status { border: 0; border-radius: 14px; background: #fff; color: var(--hot); box-shadow: 0 4px 14px rgba(32,31,32,.06); }
+html[data-theme="crew"] .mod { border-top: 1px solid var(--faint); }
+html[data-theme="crew"] .mod > summary { color: var(--fg); font-weight: 600; font-size: 16px; }
+html[data-theme="crew"] .mod > summary::before { content: "▸ "; color: #E5A800; }
+html[data-theme="crew"] .mod[open] > summary::before { content: "▾ "; }
+html[data-theme="crew"] input[type=number], html[data-theme="crew"] input[type=text], html[data-theme="crew"] select {
+  border: 1px solid var(--faint); border-radius: 10px; padding: 5px 8px; background: #FFFDF8; color: var(--fg); }
+html[data-theme="crew"] input:focus, html[data-theme="crew"] select:focus { outline: 2px solid var(--sun); background: #fff; }
+html[data-theme="crew"] select option { background: #fff; color: var(--fg); }
+html[data-theme="crew"] button:not(.theme-btn), html[data-theme="crew"] .btn-file { border: 2px solid var(--hot); color: var(--hot); border-radius: 999px; font-weight: 600; padding: 4px 12px; }
+html[data-theme="crew"] button:not(.theme-btn):hover, html[data-theme="crew"] .btn-file:hover { background: var(--hot); color: #FBF4E4; }
+html[data-theme="crew"] button.hot { background: var(--sun); border-color: var(--sun); color: #201F20; font-family: "Fredoka", sans-serif; font-size: 16px; padding: 9px 18px; }
+html[data-theme="crew"] button.hot:hover { background: #FFD24D; color: #201F20; }
+html[data-theme="crew"] button.x { border-color: transparent; color: var(--neg); }
+html[data-theme="crew"] .card { border: 1px solid var(--faint); border-radius: 16px; background: #FFFDF8; }
+html[data-theme="crew"] .card-head input[type=text] { color: var(--hot); font-weight: 600; }
+html[data-theme="crew"] .kpi { border: 0; border-radius: 16px; background: #FFFDF8; border-top: 5px solid var(--leaf); box-shadow: 0 4px 14px rgba(32,31,32,.06); }
+html[data-theme="crew"] .kpi:nth-child(2) { border-top-color: var(--sun); } html[data-theme="crew"] .kpi:nth-child(3) { border-top-color: var(--sky); }
+html[data-theme="crew"] .kpi:nth-child(4) { border-top-color: var(--coral); } html[data-theme="crew"] .kpi:nth-child(5) { border-top-color: var(--hot); }
+html[data-theme="crew"] .kpi b { font-size: 22px; font-weight: 600; color: var(--hot); }
+html[data-theme="crew"] .kpi b.neg, html[data-theme="crew"] .tbl td.neg { color: var(--neg); text-shadow: none; }
+html[data-theme="crew"] .tbl th, html[data-theme="crew"] .tbl td { border-bottom: 1px solid #F0E8D6; }
+html[data-theme="crew"] .tbl th:first-child, html[data-theme="crew"] .tbl td:first-child { background: #fff; }
+html[data-theme="crew"] .tbl tr.tot td { color: var(--hot); font-weight: 700; border-top: 2px solid var(--hot); }
+html[data-theme="crew"] .chart { font-family: var(--mono); color: var(--leaf); }
+html[data-theme="crew"] .chart .neg { color: var(--coral); }
+html[data-theme="crew"] .console { background: #fff; border: 0; border-radius: 18px; box-shadow: 0 10px 30px rgba(32,31,32,.08); }
+html[data-theme="crew"] .cli-log { color: var(--dim); font-family: var(--mono); }
+html[data-theme="crew"] .prompt { color: var(--hot); font-family: var(--mono); }
+html[data-theme="crew"] #cli-in { font-family: var(--mono); color: var(--fg); }
+html[data-theme="crew"] input[type=checkbox] { accent-color: var(--leaf); }
+html[data-theme="crew"] .topbar .lang { background: #fff; }
+html[data-theme="crew"] ::selection { background: var(--sun); color: #201F20; }

@@ -4,6 +4,7 @@
 (function () {
   "use strict";
   var E = window.CFEngine;
+  var I = window.CFI18N, L = I.L;
   var KEY = "cc-cashflow-v1";
   var ROW_OPTIONS = [
     ["inventory", "Purchase of Inventory / Materials"], ["rent", "Rent"], ["salaries", "Salaries & Wages"],
@@ -32,18 +33,18 @@
     var s = Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     return (v < 0 ? "-€" : "€") + s;
   }
-  function status(msg, err) { var el = $("#status"); el.innerHTML = ""; var sp = document.createElement("span"); if (err) sp.className = "err"; sp.textContent = (err ? "ERROR: " : ">> ") + msg; el.appendChild(sp); log((err ? "ERROR: " : "") + msg); }
+  function status(msg, err) { var el = $("#status"); el.innerHTML = ""; var sp = document.createElement("span"); if (err) sp.className = "err"; sp.textContent = (err ? L("ERROR: ") : ">> ") + msg; el.appendChild(sp); log((err ? L("ERROR: ") : "") + msg); }
   function log(msg) { var el = $("#cli-log"); el.textContent += msg + "\n"; el.scrollTop = el.scrollHeight; }
 
   // ---------- generic field builder ----------
   function field(container, obj, key, label, type, opts) {
     opts = opts || {};
     var id = "f-" + Math.random().toString(36).slice(2, 9);
-    var lab = document.createElement("label"); lab.htmlFor = id; lab.textContent = label;
+    var lab = document.createElement("label"); lab.htmlFor = id; lab.textContent = L(label);
     var input;
     if (type === "select") {
       input = document.createElement("select");
-      opts.options.forEach(function (o) { var op = document.createElement("option"); op.value = o[0]; op.textContent = o[1]; input.appendChild(op); });
+      opts.options.forEach(function (o) { var op = document.createElement("option"); op.value = o[0]; op.textContent = L(o[1]); input.appendChild(op); });
       input.value = obj[key] === undefined ? opts.options[0][0] : String(obj[key]);
     } else if (type === "check") {
       input = document.createElement("input"); input.type = "checkbox"; input.checked = obj[key] !== false;
@@ -121,11 +122,11 @@
     list.forEach(function (obj, i) {
       var card = document.createElement("div"); card.className = "card" + (obj.enabled === false ? " off" : "");
       var head = document.createElement("div"); head.className = "card-head";
-      var en = document.createElement("input"); en.type = "checkbox"; en.checked = obj.enabled !== false; en.title = "on / off"; en.setAttribute("aria-label", "enable " + obj.name);
+      var en = document.createElement("input"); en.type = "checkbox"; en.checked = obj.enabled !== false; en.title = L("on / off"); en.setAttribute("aria-label", L("on / off") + " " + obj.name);
       en.addEventListener("change", function () { obj.enabled = en.checked; card.classList.toggle("off", !en.checked); changed(); });
-      var name = document.createElement("input"); name.type = "text"; name.value = obj.name; name.setAttribute("aria-label", kind + " name");
+      var name = document.createElement("input"); name.type = "text"; name.value = obj.name; name.setAttribute("aria-label", L(kind) + " " + L("name"));
       name.addEventListener("input", function () { obj.name = name.value; changed(kind === "channel"); });
-      var x = document.createElement("button"); x.className = "x"; x.textContent = "x"; x.title = "remove"; x.setAttribute("aria-label", "remove " + obj.name);
+      var x = document.createElement("button"); x.className = "x"; x.textContent = "x"; x.title = L("remove"); x.setAttribute("aria-label", L("remove") + " " + obj.name);
       x.addEventListener("click", function () { list.splice(i, 1); changed(true); });
       head.appendChild(en); head.appendChild(name); head.appendChild(x);
       var box = document.createElement("div"); box.className = "fields";
@@ -136,7 +137,7 @@
 
   function renderMonthly() {
     var t = $("#f-monthly"); t.innerHTML = "";
-    var hr = document.createElement("tr"); hr.appendChild(th("channel"));
+    var hr = document.createElement("tr"); hr.appendChild(th(L("channel")));
     MONTHS.forEach(function (m) { hr.appendChild(th("M" + m)); }); t.appendChild(hr);
     state.current.channels.forEach(function (ch) {
       if (!ch.monthly) ch.monthly = [];
@@ -156,11 +157,11 @@
   function renderPresetSelect() {
     var sel = $("#preset-select"); sel.innerHTML = "";
     allPresets().forEach(function (p) {
-      var o = document.createElement("option"); o.value = p.id; o.textContent = (p.builtIn ? "[built-in] " : "[mine] ") + p.name; sel.appendChild(o);
+      var o = document.createElement("option"); o.value = p.id; o.textContent = (p.builtIn ? L("[built-in] ") : L("[mine] ")) + p.name; sel.appendChild(o);
     });
     sel.value = state.activeId || "bp-final";
     var p = findPreset(state.activeId);
-    $("#preset-note").textContent = (p ? p.name + (state.dirty ? " (edited, not saved)" : "") + (p.note ? " — " + p.note : "") : "custom");
+    $("#preset-note").textContent = (p ? p.name + (state.dirty ? L(" (edited, not saved)") : "") + (p.note ? " — " + p.note : "") : L("custom"));
   }
 
   // ---------- output ----------
@@ -169,12 +170,12 @@
     result = E.compute(state.current);
     var s = result.summary;
     var k = [
-      ["lowest cash", s.lowPoint, "month " + s.lowMonth],
-      ["end of year 1", s.y1End, "cash"],
-      ["end of year 2", s.y2End, "cash"],
-      ["end of year 3", s.y3End, "cash"],
-      ["year 1 costs", s.y1Costs, "total cash out"],
-      ["games sold Y1", null, Math.round(s.unitsSoldY1) + " sold / " + Math.round(s.printedY1) + " printed"]
+      [L("lowest cash"), s.lowPoint, L("month") + " " + s.lowMonth],
+      [L("end of year 1"), s.y1End, L("cash")],
+      [L("end of year 2"), s.y2End, L("cash")],
+      [L("end of year 3"), s.y3End, L("cash")],
+      [L("year 1 costs"), s.y1Costs, L("total cash out")],
+      [L("games sold Y1"), null, Math.round(s.unitsSoldY1) + " " + L("sold") + " / " + Math.round(s.printedY1) + " " + L("printed")]
     ];
     var box = $("#o-summary"); box.innerHTML = "";
     k.forEach(function (row) {
@@ -185,7 +186,7 @@
       var sp = document.createElement("span"); sp.textContent = row[0] + " · " + row[2];
       d.appendChild(b); d.appendChild(sp); box.appendChild(d);
     });
-    if (s.unitsSoldY1 > s.printedY1) status("Warning: you sell " + Math.round(s.unitsSoldY1) + " games but print only " + Math.round(s.printedY1) + ".", true);
+    if (s.unitsSoldY1 > s.printedY1) status(L("Warning: you sell ") + Math.round(s.unitsSoldY1) + L(" games but print only ") + Math.round(s.printedY1) + ".", true);
 
     // ASCII chart of closing balance
     var vals = result.months.map(function (m) { return m.closing; });
@@ -220,22 +221,22 @@
   // cols: array of {rows-like getter}
   function renderCashTable(t, rows, periods, labels, withTotal) {
     t.innerHTML = "";
-    var hr = document.createElement("tr"); hr.appendChild(th("Cash Flow Items (€)")); labels.forEach(function (l) { hr.appendChild(th(l)); });
-    if (withTotal) hr.appendChild(th("Year 1 Total")); t.appendChild(hr);
-    var op = document.createElement("tr"); cell(op, "Opening Cash Balance"); periods.forEach(function (p) { cell(op, p.opening, true); });
+    var hr = document.createElement("tr"); hr.appendChild(th(L("Cash Flow Items (€)"))); labels.forEach(function (l) { hr.appendChild(th(l)); });
+    if (withTotal) hr.appendChild(th(L("Year 1 Total"))); t.appendChild(hr);
+    var op = document.createElement("tr"); cell(op, L("Opening Cash Balance")); periods.forEach(function (p) { cell(op, p.opening, true); });
     if (withTotal) cell(op, periods[0].opening, true); t.appendChild(op);
-    CF_LAYOUT.forEach(function (L) {
-      var tr = document.createElement("tr"); cell(tr, L[1]);
-      if (L[0] === "sec") { tr.className = "sec"; periods.forEach(function () { cell(tr, ""); }); if (withTotal) cell(tr, ""); t.appendChild(tr); return; }
+    CF_LAYOUT.forEach(function (Lb) {
+      var tr = document.createElement("tr"); cell(tr, L(Lb[1]));
+      if (Lb[0] === "sec") { tr.className = "sec"; periods.forEach(function () { cell(tr, ""); }); if (withTotal) cell(tr, ""); t.appendChild(tr); return; }
       var vals = periods.map(function (p, i) {
-        if (L[0] === "totIn") return p.inflow; if (L[0] === "totOut") return p.outflow;
-        if (L[0] === "net") return p.net; if (L[0] === "close") return p.closing;
-        return rows[L[0]][i];
+        if (Lb[0] === "totIn") return p.inflow; if (Lb[0] === "totOut") return p.outflow;
+        if (Lb[0] === "net") return p.net; if (Lb[0] === "close") return p.closing;
+        return rows[Lb[0]][i];
       });
-      if (["totIn", "totOut", "net", "close"].indexOf(L[0]) >= 0) tr.className = "tot";
+      if (["totIn", "totOut", "net", "close"].indexOf(Lb[0]) >= 0) tr.className = "tot";
       vals.forEach(function (v) { cell(tr, v, true); });
       if (withTotal) {
-        var tot = L[0] === "close" ? periods[periods.length - 1].closing : vals.reduce(function (a, b) { return a + b; }, 0);
+        var tot = Lb[0] === "close" ? periods[periods.length - 1].closing : vals.reduce(function (a, b) { return a + b; }, 0);
         cell(tr, tot, true);
       }
       t.appendChild(tr);
@@ -243,7 +244,7 @@
   }
   function renderAnnual() {
     var rows = {}; E.IN_ROWS.concat(E.OUT_ROWS).forEach(function (k) { rows[k] = result.annual.map(function (a) { return a.totals[k]; }); });
-    renderCashTable($("#o-annual"), rows, result.annual, ["Y1", "Y2", "Y3"], false);
+    renderCashTable($("#o-annual"), rows, result.annual, (I.lang === "fr" ? ["A1", "A2", "A3"] : ["Y1", "Y2", "Y3"]), false);
   }
   var IS_LAYOUT = [
     ["sec", "Revenue"], ["productSales", "- Product Sales"], ["serviceIncome", "- Service Income"], ["=rev", "Total Revenue"],
@@ -261,12 +262,12 @@
   }
   function renderIncome() {
     var t = $("#o-income"); t.innerHTML = "";
-    var hr = document.createElement("tr"); hr.appendChild(th("Income Statement Items (€)")); ["Y1", "Y2", "Y3"].forEach(function (l) { hr.appendChild(th(l)); }); t.appendChild(hr);
-    IS_LAYOUT.forEach(function (L) {
-      var tr = document.createElement("tr"); cell(tr, L[1]);
-      if (L[0] === "sec") { tr.className = "sec"; [0, 1, 2].forEach(function () { cell(tr, ""); }); t.appendChild(tr); return; }
-      if (L[0].charAt(0) === "=") tr.className = "tot";
-      result.incomeAnnual.forEach(function (o) { cell(tr, isValue(o, L[0]), true); });
+    var hr = document.createElement("tr"); hr.appendChild(th(L("Income Statement Items (€)"))); ["Y1", "Y2", "Y3"].forEach(function (l) { hr.appendChild(th(I.lang === "fr" ? l.replace("Y", "A") : l)); }); t.appendChild(hr);
+    IS_LAYOUT.forEach(function (Lb) {
+      var tr = document.createElement("tr"); cell(tr, L(Lb[1]));
+      if (Lb[0] === "sec") { tr.className = "sec"; [0, 1, 2].forEach(function () { cell(tr, ""); }); t.appendChild(tr); return; }
+      if (Lb[0].charAt(0) === "=") tr.className = "tot";
+      result.incomeAnnual.forEach(function (o) { cell(tr, isValue(o, Lb[0]), true); });
       t.appendChild(tr);
     });
   }
@@ -280,34 +281,34 @@
 
   // ---------- presets ----------
   function loadPreset(id) {
-    var p = findPreset(id); if (!p) return status("no preset " + id, true);
+    var p = findPreset(id); if (!p) return status(L("no preset ") + id, true);
     state.current = clone(p); state.activeId = p.id; state.dirty = false; persist(); renderParams(); renderOutput();
-    status("loaded preset: " + p.name);
+    status(L("loaded preset: ") + p.name);
   }
   function saveAs(name) {
-    name = (name || "").trim(); if (!name) return status("type a name first (field 'name' or: save <name>)", true);
+    name = (name || "").trim(); if (!name) return status(L("type a name first (field 'name' or: save <name>)"), true);
     var p = clone(state.current); p.id = uid("my"); p.name = name; p.builtIn = false; p.note = "Saved " + new Date().toISOString().slice(0, 10);
     state.userPresets.push(p); state.activeId = p.id; state.current = clone(p); state.dirty = false; persist(); renderParams(); renderOutput();
-    status("saved preset: " + name);
+    status(L("saved preset: ") + name);
   }
   function save() {
     var p = findPreset(state.activeId);
     if (!p || p.builtIn) return saveAs($("#preset-name").value || (p ? p.name + " (copy)" : "my preset"));
     var i = state.userPresets.indexOf(p); var keep = { id: p.id, name: p.name };
     var n = clone(state.current); n.id = keep.id; n.name = keep.name; n.builtIn = false; n.note = "Saved " + new Date().toISOString().slice(0, 10);
-    state.userPresets[i] = n; state.dirty = false; persist(); renderPresetSelect(); status("saved: " + n.name);
+    state.userPresets[i] = n; state.dirty = false; persist(); renderPresetSelect(); status(L("saved: ") + n.name);
   }
   function rename(name) {
     var p = findPreset(state.activeId); name = (name || "").trim();
-    if (!p || p.builtIn) return status("built-in presets cannot be renamed — use SAVE AS", true);
-    if (!name) return status("type the new name in the 'name' field", true);
-    p.name = name; state.current.name = name; persist(); renderPresetSelect(); status("renamed to " + name);
+    if (!p || p.builtIn) return status(L("built-in presets cannot be renamed — use SAVE AS"), true);
+    if (!name) return status(L("type the new name in the 'name' field"), true);
+    p.name = name; state.current.name = name; persist(); renderPresetSelect(); status(L("renamed to ") + name);
   }
   function del() {
     var p = findPreset(state.activeId);
-    if (!p || p.builtIn) return status("built-in presets cannot be deleted", true);
+    if (!p || p.builtIn) return status(L("built-in presets cannot be deleted"), true);
     state.userPresets = state.userPresets.filter(function (x) { return x.id !== p.id; });
-    persist(); status("deleted preset: " + p.name + " (current numbers kept on screen)"); state.activeId = "bp-final"; state.dirty = true; renderPresetSelect();
+    persist(); status(L("deleted preset: ") + p.name + L(" (current numbers kept on screen)")); state.activeId = "bp-final"; state.dirty = true; renderPresetSelect();
   }
 
   // ---------- JSON share ----------
@@ -318,7 +319,7 @@
   function exportJson() {
     var data = { format: "climate-crew-cashflow", version: 1, presets: state.userPresets.length ? state.userPresets : [state.current], current: state.current };
     download(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }), "climate-crew-presets_" + today() + ".json");
-    status("exported presets as .json — send it to a teammate, they use IMPORT .json");
+    status(L("exported presets as .json — send it to a teammate, they use IMPORT .json"));
   }
   function importJson(file) {
     var rd = new FileReader();
@@ -327,8 +328,8 @@
         var d = JSON.parse(rd.result); var list = d.presets || (d.product ? [d] : []);
         if (!list.length) throw new Error("no presets in file");
         list.forEach(function (p) { if (!p.product || !p.print || !p.channels) throw new Error("not a cash-flow preset"); p.id = uid("my"); p.builtIn = false; state.userPresets.push(p); });
-        persist(); renderPresetSelect(); status("imported " + list.length + " preset(s). Pick one and LOAD.");
-      } catch (e) { status("import failed: " + e.message, true); }
+        persist(); renderPresetSelect(); status(L("imported ") + list.length + L(" preset(s). Pick one and LOAD."));
+      } catch (e) { status(L("import failed: ") + e.message, true); }
     };
     rd.readAsText(file);
   }
@@ -345,8 +346,8 @@
   var CF_ROW = { sales: 5, credit: 6, loan: 7, capital: 8, otherIncome: 9, inventory: 12, rent: 13, salaries: 14, marketing: 15, utilities: 16, loanRepay: 17, equipment: 18, misc: 19 };
 
   async function exportXlsx() {
-    if (!window.ExcelJS) return status("Excel library not loaded yet — wait a second and retry", true);
-    status("building workbook…");
+    if (!window.ExcelJS) return status(L("Excel library not loaded yet — wait a second and retry"), true);
+    status(L("building workbook…"));
     try {
       var res = await fetch("data/MG11_Cash_Flow_Template.xlsx");
       if (!res.ok) throw new Error("template not found (" + res.status + ")");
@@ -452,8 +453,8 @@
       var buf = await wb.xlsx.writeBuffer();
       var name = fileName();
       download(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), name);
-      status("exported " + name);
-    } catch (e) { status("export failed: " + e.message, true); }
+      status(L("exported ") + name);
+    } catch (e) { status(L("export failed: ") + e.message, true); }
   }
 
   // ---------- buttons ----------
@@ -468,11 +469,11 @@
     else if (act === "json-export") exportJson();
     else if (act === "reset") loadPreset("bp-final");
     else if (act === "export-xlsx") exportXlsx();
-    else if (act === "add-channel") { s.channels.push({ id: uid("ch"), name: "New channel", enabled: true, unitsPerMonth: 10, feePct: 0, feeFixed: 0, fulfilPerUnit: 0, subscription: 0, monthly: [] }); changed(true); }
-    else if (act === "add-event") { s.events.push({ id: uid("ev"), name: "New event", enabled: true, month: 6, units: 50, cost: 0, costRow: "marketing", repeatYearly: true }); changed(true); }
-    else if (act === "add-item") { s.items.push({ id: uid("it"), name: "New item", enabled: true, row: "misc", amount: 100, month: 1, recurrence: "once" }); changed(true); }
+    else if (act === "add-channel") { s.channels.push({ id: uid("ch"), name: L("New channel"), enabled: true, unitsPerMonth: 10, feePct: 0, feeFixed: 0, fulfilPerUnit: 0, subscription: 0, monthly: [] }); changed(true); }
+    else if (act === "add-event") { s.events.push({ id: uid("ev"), name: L("New event"), enabled: true, month: 6, units: 50, cost: 0, costRow: "marketing", repeatYearly: true }); changed(true); }
+    else if (act === "add-item") { s.items.push({ id: uid("it"), name: L("New item"), enabled: true, row: "misc", amount: 100, month: 1, recurrence: "once" }); changed(true); }
   });
-  $("#preset-select").addEventListener("change", function () { var p = findPreset(this.value); $("#preset-note").textContent = p ? "selected " + p.name + " — press LOAD" + (p.note ? " — " + p.note : "") : ""; });
+  $("#preset-select").addEventListener("change", function () { var p = findPreset(this.value); $("#preset-note").textContent = p ? L("selected ") + p.name + L(" — press LOAD") + (p.note ? " — " + p.note : "") : ""; });
   $("#json-import").addEventListener("change", function () { if (this.files[0]) importJson(this.files[0]); this.value = ""; });
 
   // ---------- command line ----------
@@ -500,20 +501,20 @@
     log("C:\\climate-crew> " + raw);
     var a = raw.split(/\s+/), cmd = a[0].toLowerCase();
     try {
-      if (cmd === "help") log(HELP);
-      else if (cmd === "ls") allPresets().forEach(function (p, i) { log((i + 1) + "  " + (p.builtIn ? "[built-in] " : "[mine]     ") + p.name + (p.id === state.activeId ? "   <- active" : "")); });
+      if (cmd === "help") log(I.lang === "fr" ? L("HELP") : HELP);
+      else if (cmd === "ls") allPresets().forEach(function (p, i) { log((i + 1) + "  " + (p.builtIn ? "[built-in] " : "[mine]     ") + p.name + (p.id === state.activeId ? "   " + L("<- active") : "")); });
       else if (cmd === "load") {
         var q = a.slice(1).join(" "), list = allPresets(), n = Number(q);
         var p = n ? list[n - 1] : list.filter(function (x) { return x.name.toLowerCase().indexOf(q.toLowerCase()) >= 0; })[0];
-        if (!p) throw new Error("no preset '" + q + "' (try ls)"); loadPreset(p.id);
+        if (!p) throw new Error(L("no preset '") + q + L("' (try ls)")); loadPreset(p.id);
       }
       else if (cmd === "save") { if (a.length > 1) saveAs(a.slice(1).join(" ")); else save(); }
       else if (cmd === "set") {
         if (a[1] === "units") {
-          var ch = state.current.channels[Number(a[2]) - 1]; if (!ch) throw new Error("no channel " + a[2]);
-          ch.unitsPerMonth = Number(a[3]); changed(true); log(ch.name + " = " + a[3] + " / month");
+          var ch = state.current.channels[Number(a[2]) - 1]; if (!ch) throw new Error(L("no channel ") + a[2]);
+          ch.unitsPerMonth = Number(a[3]); changed(true); log(ch.name + " = " + a[3] + L(" / month"));
         } else {
-          var fn = SET[a[1]], v = Number(a[2]); if (!fn || !isFinite(v)) throw new Error("usage: set price 19.99 (see help)");
+          var fn = SET[a[1]], v = Number(a[2]); if (!fn || !isFinite(v)) throw new Error(L("usage: set price 19.99 (see help)"));
           fn(v); changed(true); log(a[1] + " = " + v);
         }
       }
@@ -521,20 +522,45 @@
       else if (cmd === "json") exportJson();
       else if (cmd === "reset") loadPreset("bp-final");
       else if (cmd === "clear") $("#cli-log").textContent = "";
-      else throw new Error("'" + cmd + "' is not recognized as an internal or external command. Type help.");
+      else throw new Error((I.lang === "fr" ? "« " : "'") + cmd + L("' is not recognized as an internal or external command. Type help."));
     } catch (e) { log(e.message); }
   });
 
   // ---------- boot ----------
+  function bootLines() {
+    return [L("> loading engine .......... ok"), L("> loading presets ......... ") + allPresets().length + L(" found"), L("> restoring session ....... ") + (state.dirty ? L("edited copy of ") : "") + ((findPreset(state.activeId) || {}).name || L("custom")), L("> ready. type help")];
+  }
   function boot() {
-    var lines = ["> loading engine .......... ok", "> loading presets ......... " + allPresets().length + " found", "> restoring session ....... " + (state.dirty ? "edited copy of " : "") + ((findPreset(state.activeId) || {}).name || "custom"), "> ready. type help"];
+    var lines = bootLines();
     var el = $("#boot");
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = lines.join("\n"); return; }
     var i = 0; el.classList.add("cursor");
     (function next() { if (i >= lines.length) { el.classList.remove("cursor"); return; } el.textContent += (i ? "\n" : "") + lines[i++]; setTimeout(next, 180); })();
   }
 
+  // ---------- language ----------
+  $("#langBtn").addEventListener("click", function () { I.toggle(); renderParams(); renderOutput(); $("#boot").textContent = bootLines().join("\n"); });
+
+  // ---------- theme: hacker (default on every visit) <-> Climate Crew colours ----------
+  // The switch grows as a circle from the button (View Transitions API); without support, or with
+  // "reduce motion" on, the colours change at once.
+  var themeBtn = $("#themeBtn");
+  themeBtn.addEventListener("click", function () {
+    var next = document.documentElement.getAttribute("data-theme") === "crew" ? "hacker" : "crew";
+    var r = themeBtn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    var apply = function () { document.documentElement.setAttribute("data-theme", next); renderOutput(); };
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || reduce) { apply(); return; }
+    var radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(apply).ready.then(function () {
+      document.documentElement.animate(
+        { clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + radius + "px at " + x + "px " + y + "px)"] },
+        { duration: 380, easing: "cubic-bezier(.3,0,.2,1)", pseudoElement: "::view-transition-new(root)" });
+    });
+  });
+
+  I.applyStatic();
   var rz; window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(renderOutput, 150); });
   renderParams(); renderOutput(); boot();
-  log("type help for commands");
+  log(L("type help for commands"));
 })();
