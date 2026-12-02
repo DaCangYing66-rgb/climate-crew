@@ -358,12 +358,27 @@
   function wizard() {
     var ov = $("#wizard"); ov.innerHTML = ""; ov.classList.remove("hidden");
     var p = document.createElement("div"); p.className = "wiz";
-    p.innerHTML = '<h2></h2><p class="note"></p><div class="fields"></div><p class="wiz-q"></p><div class="modgrid"></div><div class="btns"></div>';
+    p.innerHTML = '<h2></h2><p class="note"></p><p class="wiz-q wiz-look-q"></p><div class="looks" role="radiogroup"></div><div class="fields"></div><p class="wiz-q"></p><div class="modgrid"></div><div class="btns"></div>';
     p.querySelector("h2").textContent = L("> NEW CASH-FLOW PLAN");
     p.querySelector(".note").textContent = L("Works for any business. Everything can be changed later.");
+    p.querySelector(".wiz-look-q").textContent = L("Pick a look (you can switch any time, top right)");
+    var lk = p.querySelector(".looks"); lk.setAttribute("aria-label", L("Pick a look (you can switch any time, top right)"));
+    var cur = document.documentElement.getAttribute("data-theme") === "crew" ? "crew" : "hacker";
+    [["hacker", "Hacker terminal", '<span class="lp-bar">C:\\cashflow&gt;_</span><span class="lp-t">CASHFLOW.EXE</span><span class="lp-row"><i style="width:80%"></i></span><span class="lp-row"><i style="width:55%"></i></span><span class="lp-row"><i style="width:68%"></i></span>'],
+     ["crew", "Climate Crew colours", '<span class="lp-t">Cash-flow</span><span class="lp-pill">EXPORT .xlsx</span><span class="lp-kpis"><i></i><i></i><i></i></span>']].forEach(function (o) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "look look-" + o[0]; b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", String(o[0] === cur));
+      b.innerHTML = '<span class="lp" aria-hidden="true">' + o[2] + '</span><span class="lp-name"></span>';
+      b.querySelector(".lp-name").textContent = L(o[1]);
+      b.addEventListener("click", function () {
+        lk.querySelectorAll(".look").forEach(function (x) { x.setAttribute("aria-checked", String(x === b)); });
+        var c = centre(b); setTheme(o[0], c[0], c[1]);
+      });
+      lk.appendChild(b);
+    });
     var meta = { company: "", team: "" }, fb = p.querySelector(".fields");
     field(fb, meta, f("company", "company / project name", "t")); field(fb, meta, f("team", "seminar group + team (file name, e.g. BS2 T4)", "t"));
-    p.querySelector(".wiz-q").textContent = L("What does your business have?");
+    p.querySelector(".wiz-q:not(.wiz-look-q)").textContent = L("What does your business have?");
     var picks = {}, g = p.querySelector(".modgrid");
     WIZ.forEach(function (w) {
       var l = document.createElement("label"), c = document.createElement("input"); c.type = "checkbox"; c.checked = w[0] === "goods" || w[0] === "fixed";
@@ -386,7 +401,7 @@
     bt.appendChild(go); bt.appendChild(ex);
     if (!firstVisit) { var cancel = document.createElement("button"); cancel.textContent = L("CANCEL"); cancel.addEventListener("click", function () { ov.classList.add("hidden"); }); bt.appendChild(cancel); }
     ov.appendChild(p);
-    setTimeout(function () { var i = p.querySelector("input"); if (i) i.focus(); }, 50);
+    setTimeout(function () { var i = p.querySelector('.look[aria-checked="true"]'); if (i) i.focus(); }, 50);
   }
 
   // ---------- JSON share ----------
@@ -566,10 +581,10 @@
   document.querySelectorAll("[data-lang]").forEach(function (b) {
     b.addEventListener("click", function () { I.set(b.getAttribute("data-lang")); renderParams(); renderOutput(); $("#boot").textContent = bootLines().join("\n"); if (!$("#wizard").classList.contains("hidden")) wizard(); });
   });
-  var themeBtn = $("#themeBtn");
-  themeBtn.addEventListener("click", function () {
-    var next = document.documentElement.getAttribute("data-theme") === "crew" ? "hacker" : "crew";
-    var r = themeBtn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  // setTheme: switch look (with a circular reveal from (x, y)), remember it in localStorage "cf-theme"
+  function setTheme(next, x, y) {
+    try { localStorage.setItem("cf-theme", next); } catch (e) { /* storage blocked: look lasts until reload */ }
+    if (document.documentElement.getAttribute("data-theme") === next) return;
     var apply = function () { document.documentElement.setAttribute("data-theme", next); renderOutput(); };
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!document.startViewTransition || reduce) { apply(); return; }
@@ -578,6 +593,12 @@
       document.documentElement.animate({ clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + radius + "px at " + x + "px " + y + "px)"] },
         { duration: 380, easing: "cubic-bezier(.3,0,.2,1)", pseudoElement: "::view-transition-new(root)" });
     });
+  }
+  function centre(el) { var r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+  var themeBtn = $("#themeBtn");
+  themeBtn.addEventListener("click", function () {
+    var c = centre(themeBtn);
+    setTheme(document.documentElement.getAttribute("data-theme") === "crew" ? "hacker" : "crew", c[0], c[1]);
   });
 
   function bootLines() {

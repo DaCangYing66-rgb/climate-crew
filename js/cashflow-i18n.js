@@ -12,7 +12,7 @@
   var T = [
     ["Climate Crew colours", "Couleurs Climate Crew", "Climate Crew 配色"], ["> hacker mode", "> mode hacker", "> 黑客模式"],
     ["Cash-flow calculator", "Calculateur de trésorerie", "现金流计算器"],
-    ["CASHFLOW.EXE // MG11 // cash-flow calculator v2.0 for every MG11 team — edits stay in this browser", "CASHFLOW.EXE // MG11 // calculateur de trésorerie v2.0 pour toutes les équipes MG11 — vos modifications restent dans ce navigateur", "CASHFLOW.EXE // MG11 // 现金流计算器 v2.0，适用于所有 MG11 小组 —— 修改只保存在这个浏览器里"],
+    ["CASHFLOW.EXE // MG11 // cash-flow calculator v2.1 for every MG11 team — edits stay in this browser", "CASHFLOW.EXE // MG11 // calculateur de trésorerie v2.1 pour toutes les équipes MG11 — vos modifications restent dans ce navigateur", "CASHFLOW.EXE // MG11 // 现金流计算器 v2.1，适用于所有 MG11 小组 —— 修改只保存在这个浏览器里"],
     ["> PARAMETERS", "> PARAMÈTRES", "> 参数"], ["> OUTPUT", "> RÉSULTATS", "> 结果"],
     ["[plans]", "[plans]", "[方案]"], ["+ NEW PLAN (wizard)", "+ NOUVEAU PLAN (assistant)", "+ 新建方案（向导）"], ["plan", "plan", "方案"], ["name", "nom", "名称"],
     ["name for SAVE AS / RENAME", "nom pour ENREGISTRER SOUS / RENOMMER", "另存为 / 重命名时用的名称"],
@@ -111,6 +111,8 @@
     ["Net Profit Before Tax", "Résultat avant impôt", "税前利润"], ["Tax (if applicable)", "Impôt (si applicable)", "所得税（如适用）"], ["Net Profit After Tax", "Résultat net", "税后净利润"],
     // wizard
     ["> NEW CASH-FLOW PLAN", "> NOUVEAU PLAN DE TRÉSORERIE", "> 新建现金流方案"], ["Works for any business. Everything can be changed later.", "Fonctionne pour toute activité. Tout peut être modifié ensuite.", "适用于任何业务，之后所有内容都能改。"],
+    ["Pick a look (you can switch any time, top right)", "Choisissez un style (modifiable à tout moment, en haut à droite)", "选一个风格（之后随时可以在右上角切换）"],
+    ["Hacker terminal", "Terminal hacker", "黑客终端"],
     ["What does your business have?", "Qu’y a-t-il dans votre activité ?", "你们的业务包含哪些部分？"],
     ["Physical products (stock, sales channels)", "Produits physiques (stock, canaux de vente)", "实物产品（库存、销售渠道）"], ["Sales events, markets, fairs", "Événements de vente, marchés, salons", "销售活动、集市、展会"],
     ["Pre-sale / crowdfunding pre-orders", "Prévente / précommandes en financement participatif", "预售 / 众筹预订"], ["Services or my own revenue type (hours, clients, tickets…)", "Services ou mon propre type de revenu (heures, clients, billets…)", "服务或自定义收入类型（小时、客户、门票…）"],
