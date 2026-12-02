@@ -10,8 +10,11 @@
 </head>
 <body>
 <div class="crt" aria-hidden="true"></div>
+<div class="wizard hidden" id="wizard" role="dialog" aria-modal="true" aria-label="New plan"></div>
 <div class="topbar">
-  <button id="langBtn" type="button" class="lang" aria-label="Passer en français">FR</button>
+  <div class="langs" role="group" aria-label="Language">
+    <button type="button" class="lang" data-lang="en" lang="en">EN</button><button type="button" class="lang" data-lang="fr" lang="fr">FR</button><button type="button" class="lang" data-lang="zh" lang="zh">中文</button>
+  </div>
   <button id="themeBtn" type="button" class="theme-btn"><span class="tb-hacker" data-i18n>Climate Crew colours</span><span class="tb-crew" data-i18n>&gt; hacker mode</span></button>
 </div>
 <main class="term">
@@ -23,8 +26,8 @@
 ██║     ██╔══██║╚════██║██╔══██║██╔══╝  ██║     ██║   ██║██║███╗██║
 ╚██████╗██║  ██║███████║██║  ██║██║     ███████╗╚██████╔╝╚███╔███╔╝
  ╚═════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝     ╚══════╝ ╚═════╝  ╚══╝╚══╝ </pre>
-    <h1 class="crew-title"><span class="ct-1">Climate Crew</span> <span class="ct-2" data-i18n>Cash-flow calculator</span></h1>
-    <p class="dim" data-i18n>CLIMATE CREW // MG11 BS2 T4 // cash-flow calculator v1.1 — edits stay in this browser</p>
+    <h1 class="crew-title"><span class="ct-1">MG11</span> <span class="ct-2" data-i18n>Cash-flow calculator</span></h1>
+    <p class="dim" data-i18n>CASHFLOW.EXE // MG11 // cash-flow calculator v2.0 for every MG11 team — edits stay in this browser</p>
     <div id="boot" class="boot" aria-live="polite"></div>
   </header>
 
@@ -36,8 +39,9 @@
       <h2 id="h-params" data-i18n>&gt; PARAMETERS</h2>
 
       <details open class="mod" id="mod-presets">
-        <summary data-i18n>[presets]</summary>
-        <div class="row"><label for="preset-select" data-i18n>active</label>
+        <summary data-i18n>[plans]</summary>
+        <div class="btns"><button data-act="new" class="hot2" data-i18n>+ NEW PLAN (wizard)</button></div>
+        <div class="row"><label for="preset-select" data-i18n>plan</label>
           <select id="preset-select"></select></div>
         <div class="row"><label for="preset-name" data-i18n>name</label>
           <input type="text" id="preset-name" data-i18n-ph="name for SAVE AS / RENAME" placeholder="name for SAVE AS / RENAME"></div>
@@ -51,49 +55,10 @@
         <div class="btns">
           <button data-act="json-export" data-i18n>EXPORT .json</button>
           <label class="btn-file"><span data-i18n>IMPORT .json</span><input type="file" id="json-import" accept=".json,application/json"></label>
-          <button data-act="reset" data-i18n>RESET TO BP FINAL</button>
         </div>
         <p class="note" id="preset-note"></p>
       </details>
-
-      <details open class="mod">
-        <summary data-i18n>[product + print run]</summary>
-        <div class="fields" id="f-product"></div>
-      </details>
-
-      <details class="mod">
-        <summary data-i18n>[pre-sale / ulule]</summary>
-        <div class="fields" id="f-presale"></div>
-      </details>
-
-      <details class="mod">
-        <summary data-i18n>[sales channels]</summary>
-        <div id="f-channels"></div>
-        <div class="btns"><button data-act="add-channel" data-i18n>+ ADD CHANNEL</button></div>
-      </details>
-
-      <details class="mod">
-        <summary data-i18n>[sales events]</summary>
-        <div id="f-events"></div>
-        <div class="btns"><button data-act="add-event" data-i18n>+ ADD EVENT</button></div>
-      </details>
-
-      <details class="mod">
-        <summary data-i18n>[costs + other items]</summary>
-        <div id="f-items"></div>
-        <div class="btns"><button data-act="add-item" data-i18n>+ ADD ITEM</button></div>
-      </details>
-
-      <details class="mod">
-        <summary data-i18n>[monthly units override]</summary>
-        <p class="note" data-i18n>Empty cell = use the channel's units/month. Year 2 and 3 repeat year 1.</p>
-        <div class="scroll"><table class="tbl" id="f-monthly"></table></div>
-      </details>
-
-      <details class="mod">
-        <summary data-i18n>[settings]</summary>
-        <div class="fields" id="f-settings"></div>
-      </details>
+      <div id="modules"></div>
     </section>
 
     <!-- RIGHT: output -->
@@ -117,12 +82,12 @@
     <h2 id="h-cli" class="sr" data-i18n>command line</h2>
     <pre id="cli-log" class="cli-log" aria-live="polite"></pre>
     <form id="cli" autocomplete="off">
-      <label for="cli-in" class="prompt">C:\climate-crew&gt;</label>
+      <label for="cli-in" class="prompt">C:\cashflow&gt;</label>
       <input id="cli-in" spellcheck="false" data-i18n-ph="type help" placeholder="type help">
     </form>
   </section>
 
-  <footer class="dim foot" data-i18n>Website and calculator code written with AI assistance (Claude). Numbers and decisions: Climate Crew team.</footer>
+  <footer class="dim foot" data-i18n>Made by the Climate Crew team (MG11 BS2 T4). Code written with AI assistance (Claude). Check every number before you hand it in.</footer>
 </main>
 <script src="vendor/exceljs.min.js" defer></script>
 <script src="js/cf-engine.js" defer></script>
