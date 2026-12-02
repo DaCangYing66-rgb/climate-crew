@@ -253,4 +253,13 @@ html[data-theme="crew"] .tbl td:first-child, html[data-theme="crew"] .tbl th:fir
   .lp { height: 82px; padding: 8px; }
   .look-crew .lp-t { font-size: 17px; }
 }
-.wiz-small { width: min(520px, 100%); }
+/* language choice at the top of the wizard: each name in its own language */
+.wiz-langs { display: flex; justify-content: flex-end; margin: -4px 0 6px; }
+button.wiz-lang { font-size: 13px; padding: 5px 12px; margin-left: -1px; border: 1px solid var(--dim); color: var(--dim); background: transparent; }
+button.wiz-lang.on { color: var(--hot); border-color: var(--fg); background: rgba(57,255,106,.12); }
+button.wiz-lang:lang(zh) { font-family: var(--mono), "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+html[data-theme="crew"] button.wiz-lang { border: 2px solid var(--faint); border-radius: 0; color: var(--dim); background: #fff; padding: 5px 12px; margin-left: -2px; }
+html[data-theme="crew"] button.wiz-lang:first-child { border-radius: 999px 0 0 999px; } html[data-theme="crew"] button.wiz-lang:last-child { border-radius: 0 999px 999px 0; }
+html[data-theme="crew"] button.wiz-lang.on { background: var(--hot); color: #FBF4E4; border-color: var(--hot); }
+html[data-theme="crew"] button.wiz-lang:not(.on):hover { background: #fff; color: var(--hot); border-color: var(--hot); }
+@media (max-width: 640px) { .wiz-langs { justify-content: stretch; } button.wiz-lang { flex: 1; } }
